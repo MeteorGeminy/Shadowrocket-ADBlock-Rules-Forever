@@ -1,3 +1,16 @@
+# MeteorGeminy · yy.conf
+
+**[小火箭订阅 yy.conf](https://raw.githubusercontent.com/MeteorGeminy/Shadowrocket-ADBlock-Rules-Forever/release/yy.conf)** · [同步记录和手动运行](https://github.com/MeteorGeminy/Shadowrocket-ADBlock-Rules-Forever/actions/workflows/sync-upstream.yml)
+
+每天北京时间 08:30 计划同步 Johnshall 的 sr_cnip_ad.conf 原版快照。仅维护该快照和 yy.conf。修改 [custom/dns.conf](custom/dns.conf) 并推送到 release 也会触发生成。公开文件请勿写入节点凭据。下载失败、规则数量异常或上游 General、重写、MITM 改动时暂停发布，保留上一版并等待人工检查。不要用上游强制重置 release。
+
+- 参考 [houyuxi012 的 PR #653](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/pull/653) 改写 DNS。普通查询配置 Google DoH 经代理，备用 Cloudflare。节点域名引导仍允许阿里 DoH 直连。不能保证没有本地查询。不支持的代理 UDP 会被拒绝。
+- 移除 dnsleaktest.com、ipleak.net、browserleaks.com、browserleaks.org、vpnunlimited.com、whrq.net 六条指定代理规则，仍可能命中默认代理。
+- IP 和 GEOIP 使用 no-resolve。补上 .cn 和局域网直连。其他国内域名可能走默认代理，部分基于 IP 的广告规则可能无法匹配域名请求。
+- 原版文件保留上游内容。请订阅 yy.conf。以下为上游说明，原版订阅链接不包含定制项。
+
+---
+
 ## 最完善的 iOS Shadowrocket规则
 
 ### 试更新公告
