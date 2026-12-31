@@ -8,6 +8,7 @@ on:
     paths:
       - 'custom/dns.conf'
       - 'scripts/sync_rules.py'
+      - 'scripts/test_sync_rules.py'
       - '.github/workflows/sync-upstream.yml'
 
 permissions:
@@ -30,8 +31,15 @@ jobs:
           curl -fsSL --retry 3 --max-time 60 --max-filesize 10000000 \
             https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip_ad.conf \
             -o "$RUNNER_TEMP/upstream.conf"
-          python3 scripts/sync_rules.py "$RUNNER_TEMP/upstream.conf"
+          curl -fsSL --retry 3 --max-time 90 --max-filesize 10000000 \
+            https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf \
+            -o "$RUNNER_TEMP/china.conf"
+          python3 scripts/sync_rules.py "$RUNNER_TEMP/upstream.conf" --china-list "$RUNNER_TEMP/china.conf"
+          python3 scripts/test_sync_rules.py
+          # A second build must reproduce the published profile offline.
+          sha256sum yy.conf > "$RUNNER_TEMP/yy.sha256"
           python3 scripts/sync_rules.py
+          sha256sum -c "$RUNNER_TEMP/yy.sha256"
       - name: Publish changed rules
         run: |
           git add -- sr_cnip_ad.conf yy.conf

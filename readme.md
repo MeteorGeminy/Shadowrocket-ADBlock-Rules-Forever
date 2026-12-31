@@ -2,12 +2,27 @@
 
 **[小火箭订阅 yy.conf](https://raw.githubusercontent.com/MeteorGeminy/Shadowrocket-ADBlock-Rules-Forever/release/yy.conf)** · [同步记录和手动运行](https://github.com/MeteorGeminy/Shadowrocket-ADBlock-Rules-Forever/actions/workflows/sync-upstream.yml)
 
-每天北京时间 08:30 计划同步 Johnshall 的 sr_cnip_ad.conf 原版快照。仅维护该快照和 yy.conf。修改 [custom/dns.conf](custom/dns.conf) 并推送到 release 也会触发生成。公开文件请勿写入节点凭据。下载失败、规则数量异常或上游 General、重写、MITM 改动时暂停发布，保留上一版并等待人工检查。不要用上游强制重置 release。
+### DNS 与分流
 
-- 参考 [houyuxi012 的 PR #653](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/pull/653) 改写 DNS。普通查询配置 Google DoH 经代理，备用 Cloudflare。节点域名引导仍允许阿里 DoH 直连。不能保证没有本地查询。不支持的代理 UDP 会被拒绝。
+在小火箭选择本配置和「全局路由 → 配置」。保持原订阅链接，更新后检查活动配置是否为 yy.conf。
+
+| 流量 | 处理方式 |
+| --- | --- |
+| 命中直连域名规则 | 网站直连，优先用阿里云 DoH。解析失败可回退到经代理的 Cloudflare |
+| 默认 DNS | Google DoH 经代理。代理目标也可能由远端节点自行解析 |
+| 节点域名引导 | 允许阿里云 DoH 直连，建立连接时仍可能有本地解析 |
+| 未命中规则 | 默认代理。IP 和 GEOIP 用 no-resolve，避免为匹配 IP 而额外解析域名 |
+
+国内列表来自 [Felix Yan 的 dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list/blob/master/accelerated-domains.china.conf)（[WTFPL v2](https://github.com/felixonmars/dnsmasq-china-list/blob/master/LICENSE)）。只提取域名，忽略其 DNS 地址、注释和单标签顶级域。保留 .cn 直连。新增规则内嵌在 yy.conf，位于上游广告拦截及显式代理规则之后、GEOIP 和 FINAL 之前。域名表按服务覆盖范围维护，不能保证所有国内网站都直连。应用自带的加密 DNS 也可能采用其他解析路径。
+
+### 更新与校验
+
+北京时间每天 08:30 计划从 [Johnshall 上游](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever) 和国内域名表同步。仅生成 sr_cnip_ad.conf 原版快照和 yy.conf。修改 [custom/dns.conf](custom/dns.conf) 并推送到 release 也会触发生成。勿写入节点凭据，勿强制重置 release。下载失败、规则数量异常、国内列表相对上次增删合计超过 10%、上游 General 或重写及 MITM 内容有变、测试失败时均停止自动发布。
+
+- 参考 [houyuxi012 的 PR #653](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/pull/653) 调整 DNS。不支持的代理 UDP 会被拒绝。部分基于 IP 的规则可能无法匹配域名请求。
 - 移除 dnsleaktest.com、ipleak.net、browserleaks.com、browserleaks.org、vpnunlimited.com、whrq.net 六条指定代理规则，仍可能命中默认代理。
-- IP 和 GEOIP 使用 no-resolve。补上 .cn 和局域网直连。其他国内域名可能走默认代理，部分基于 IP 的广告规则可能无法匹配域名请求。
-- 原版文件保留上游内容。请订阅 yy.conf。以下为上游说明，原版订阅链接不包含定制项。
+- 本地运行 `python3 scripts/sync_rules.py` 复用已发布的域名列表，再用 `python3 scripts/test_sync_rules.py` 核验。更新两份来源时运行 `python3 scripts/sync_rules.py /path/to/sr_cnip_ad.conf --china-list /path/to/accelerated-domains.china.conf`。
+- 以下为上游说明，原版订阅链接不包含定制项。
 
 ---
 
